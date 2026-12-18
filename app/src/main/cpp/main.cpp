@@ -56,6 +56,13 @@ void applyImmersiveMode(android_app* app) {
     if (env && app->activity->clazz) {
         jclass activityClass = env->GetObjectClass(app->activity->clazz);
         if (activityClass) {
+            // Belt-and-braces landscape lock: matches android:screenOrientation="sensorLandscape"
+            // in the manifest. ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE == 6.
+            jmethodID setOrientation = env->GetMethodID(activityClass, "setRequestedOrientation", "(I)V");
+            if (setOrientation) {
+                env->CallVoidMethod(app->activity->clazz, setOrientation, 6);
+            }
+            if (env->ExceptionCheck()) env->ExceptionClear();
             jmethodID getWindow = env->GetMethodID(activityClass, "getWindow", "()Landroid/view/Window;");
             if (getWindow) {
                 jobject window = env->CallObjectMethod(app->activity->clazz, getWindow);

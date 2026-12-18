@@ -623,7 +623,12 @@ bool Renderer::Impl::recreateSwapchain() {
     sci.imageArrayLayers = 1;
     sci.imageUsage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT;
     sci.imageSharingMode = VK_SHARING_MODE_EXCLUSIVE;
-    sci.preTransform = caps.currentTransform;
+    // Let the Android compositor handle display rotation. currentExtent is already the logical
+    // window size in the current orientation (landscape on a portrait-natural phone), and touch
+    // events arrive in that same coordinate space. Claiming pre-rotation with currentTransform
+    // without rotating the scene/UI in clip space makes the image appear sideways and misaligns
+    // every tap, so request IDENTITY here.
+    sci.preTransform = VK_SURFACE_TRANSFORM_IDENTITY_BIT_KHR;
     sci.compositeAlpha = (caps.supportedCompositeAlpha & VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR)
                              ? VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR
                              : VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR;

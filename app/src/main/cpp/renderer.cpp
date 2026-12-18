@@ -225,8 +225,14 @@ bool Renderer::Impl::renderFrame(Game& game) {
     // Simple single-buffered loop: make sure the GPU has finished reading the host buffers.
     vkQueueWaitIdle(queue);
     (void)game;
-    if (res == VK_ERROR_OUT_OF_DATE_KHR || res == VK_SUBOPTIMAL_KHR) {
+    // We present with IDENTITY preTransform so the compositor handles rotation; Android then
+    // reports VK_SUBOPTIMAL_KHR whenever the display transform changes. That is expected and
+    // must NOT trigger a swapchain rebuild every frame. Extent changes arrive as out-of-date
+    // results and APP_CMD_WINDOW_RESIZED notifications instead.
+    if (res == VK_ERROR_OUT_OF_DATE_KHR) {
         resizePending = true;
+    } else if (res == VK_SUBOPTIMAL_KHR) {
+        return true;
     } else if (res != VK_SUCCESS) {
         ALOGW("vkQueuePresentKHR failed (%d)", static_cast<int>(res));
         resizePending = true;

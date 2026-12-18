@@ -348,6 +348,11 @@ int main() {
                 }
             }
             CHECK(ui.verts.size() % 6 == 0);
+            for (const UiButton& b : ui.buttons) {
+                CHECK(b.rect.x >= 0.0f && b.rect.y >= 0.0f);
+                CHECK(b.rect.x + b.rect.w <= static_cast<float>(w) + 0.01f);
+                CHECK(b.rect.y + b.rect.h <= static_cast<float>(h) + 0.01f);
+            }
             for (const UiVertex& v : ui.verts) {
                 checkFinite(v.x); checkFinite(v.y);
                 checkFinite(v.u); checkFinite(v.v);
@@ -367,6 +372,12 @@ int main() {
             g.buildUi(ui);
             CHECK(ui.buttons.size() >= 2);
             CHECK(ui.verts.size() > 100);
+            // Every HUD control must be reachable by a real touch inside the screen bounds.
+            for (const UiButton& b : ui.buttons) {
+                CHECK(b.rect.x >= 0.0f && b.rect.y >= 0.0f);
+                CHECK(b.rect.x + b.rect.w <= static_cast<float>(s[0]) + 0.01f);
+                CHECK(b.rect.y + b.rect.h <= static_cast<float>(s[1]) + 0.01f);
+            }
         }
     }
 

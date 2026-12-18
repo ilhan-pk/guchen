@@ -79,7 +79,7 @@ void Game::drawTitleUi(UiCanvas& ui) {
     ui.text(V(40), H - V(21), crib2, withAlpha(kDim, 0.82f), cribPs);
 
     // Top-right badge.
-    const char* badge = "NATIVE VULKAN  //  V1.0";
+    const char* badge = "NATIVE VULKAN  //  V1.1";
     ui.text(W - V(20) - ui.textWidth(badge, ps), V(20), badge, withAlpha(kGold, 0.72f), ps);
 }
 
