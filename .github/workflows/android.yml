@@ -19,6 +19,8 @@ env:
   NDK_VERSION: "27.2.12479018"
   CMAKE_VERSION: "3.22.1"
   BUILD_TOOLS_VERSION: "35.0.0"
+  ANDROID_SDK_ROOT: "/usr/local/lib/android/sdk"
+  ANDROID_HOME: "/usr/local/lib/android/sdk"
 
 jobs:
   build-apks:
@@ -36,14 +38,14 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Install Android NDK, CMake, platform and shader tools
         run: |
           set -euo pipefail
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
-          sdkmanager --install \
+          # ubuntu-latest already ships the Android SDK + cmdline-tools; use its sdkmanager directly.
+          SDKMGR="$(ls -d "${ANDROID_SDK_ROOT}"/cmdline-tools/*/bin/sdkmanager | tail -n 1)"
+          echo "sdkmanager: ${SDKMGR}"
+          yes | "${SDKMGR}" --licenses > /dev/null 2>&1 || true
+          "${SDKMGR}" --install \
             "platforms;android-35" \
             "build-tools;${BUILD_TOOLS_VERSION}" \
             "ndk;${NDK_VERSION}" \
