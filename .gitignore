@@ -1,0 +1,30 @@
+# Gradle / Android
+.gradle/
+build/
+app/build/
+app/.cxx/
+local.properties
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Generated shader header (built into the CMake binary directory)
+app/src/main/cpp/shaders_generated.h
+
+# Build outputs
+dist/
+*.apk
+*.aab
+*.jks
+*.keystore
+
+# Host test binaries
+guchen-host-tests/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp
+*~
